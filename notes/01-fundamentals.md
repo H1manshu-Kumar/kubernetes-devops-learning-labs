@@ -36,8 +36,8 @@ Before Kubernetes, running containers in production was painful. Here's why K8s 
 Understanding this is key to understanding *why* K8s exists.
 
 ### Monolith Architecture
-- The entire application (UI, business logic, database layer) is **one big deployable unit**.
-- Easy to develop initially, but becomes a problem as the app grows.
+- The entire application (UI, business logic, database layer) is **one big deployable unit**
+- Easy to develop initially, but becomes a problem as the app grows
 
 **Problems with Monolith:**
 - One bug can bring down the entire app.
