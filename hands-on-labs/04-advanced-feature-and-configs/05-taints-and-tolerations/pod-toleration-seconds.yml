@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: toleration-grace-pod
+  namespace: nginx
+spec:
+  tolerations:
+    - key: "maintenance"
+      operator: "Equal"
+      value: "true"
+      effect: "NoExecute"
+      tolerationSeconds: 120
+  containers:
+    - name: app
+      image: nginx:latest
