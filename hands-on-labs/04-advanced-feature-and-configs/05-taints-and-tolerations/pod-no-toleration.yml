@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Pod
+metadata: 
+  name: plain-pod-no-toleration
+  namespace: nginx
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+
