@@ -19,7 +19,6 @@
 8. [Real-World Use Cases](#real-world-use-cases)
 9. [Interview Q&A — Straight to the Point](#interview-qa--straight-to-the-point)
 10. [Common Mistakes & Gotchas](#common-mistakes--gotchas)
-11. [What's Next](#whats-next)
 
 ---
 
@@ -231,6 +230,10 @@ kubectl get nodes
 # Check taints on all nodes
 kubectl describe nodes | grep -A5 "Taints:"
 ```
+<img width="683" height="123" alt="image" src="https://github.com/user-attachments/assets/8c5140a7-c187-4dd6-aae7-d59128a0ec8a" />
+
+<img width="807" height="534" alt="image" src="https://github.com/user-attachments/assets/a507095e-f531-46de-af62-4057372449af" />
+
 
 You'll see something like this on a control-plane node:
 ```
@@ -254,6 +257,9 @@ Expected output:
 ```
 Taints: gpu=true:NoSchedule
 ```
+<img width="952" height="42" alt="image" src="https://github.com/user-attachments/assets/f7b532d8-616c-457a-8979-db65a085cf7e" />
+
+<img width="789" height="534" alt="image" src="https://github.com/user-attachments/assets/2d08c1cf-3702-48ba-b1ea-d9b80bd41ef6" />
 
 ---
 
@@ -265,6 +271,9 @@ Apply a plain pod and watch it get blocked from the tainted node:
 kubectl apply -f pod-no-toleration.yml
 kubectl get pods -o wide -w
 ```
+<img width="748" height="41" alt="image" src="https://github.com/user-attachments/assets/30ecc8e3-adbe-4198-9a20-028375cdefbd" />
+
+<img width="748" height="60" alt="image" src="https://github.com/user-attachments/assets/93b3ae4d-98dc-471b-a6c3-bd5b5f3b937c" />
 
 The pod will schedule on a different (untainted) node. If the only available node is tainted, the pod will stay `Pending`.
 
@@ -272,11 +281,19 @@ The pod will schedule on a different (untainted) node. If the only available nod
 # If the pod is Pending, describe it to see the scheduling failure
 kubectl describe pod <pod-name>
 ```
+<img width="994" height="420" alt="image" src="https://github.com/user-attachments/assets/7bb5979f-e40f-4367-9a43-862096c82473" />
 
 You'll see an event like:
 ```
 Warning  FailedScheduling  ...  0/1 nodes are available: 1 node(s) had untolerated taint {gpu: true}
 ```
+<img width="1268" height="310" alt="image" src="https://github.com/user-attachments/assets/fd06a907-3d11-4e0d-8006-3ae593de7561" /> </br>
+
+```bash
+# Remove taint from any one of the node, and see pod in schedule on available node
+kubectl taint nodes <pod-name> gpu=true:NoSchedule- 
+```
+<img width="708" height="85" alt="image" src="https://github.com/user-attachments/assets/546e3a01-23d5-4dad-9043-3b82133a6782" />
 
 ---
 
@@ -286,6 +303,9 @@ Warning  FailedScheduling  ...  0/1 nodes are available: 1 node(s) had untolerat
 kubectl apply -f pod-with-toleration.yml
 kubectl get pods -o wide
 ```
+<img width="767" height="43" alt="image" src="https://github.com/user-attachments/assets/d9ac46eb-5e1e-49cb-b43f-f965d2c14154" />
+
+<img width="1269" height="101" alt="image" src="https://github.com/user-attachments/assets/d78c012f-d62f-4615-ae22-8c2cd0745320" />
 
 This pod tolerates `gpu=true:NoSchedule`, so the scheduler is allowed to place it on the tainted node.
 
@@ -306,6 +326,9 @@ kubectl taint nodes <worker-node-name> maintenance=true:NoExecute
 # Watch the pod get evicted
 kubectl get pods -w
 ```
+<img width="667" height="80" alt="image" src="https://github.com/user-attachments/assets/5e4b8374-7099-40c4-8c6f-1bc3d9bb67f8" />    
+<img width="1041" height="43" alt="image" src="https://github.com/user-attachments/assets/2fa71149-738c-4aae-bb06-9efa08b0d38d" />    
+<img width="643" height="84" alt="image" src="https://github.com/user-attachments/assets/642bd91d-fa91-469e-a165-902828fb077d" />
 
 The pod moves to `Terminating` and is rescheduled on another available node (if one exists).
 
@@ -313,6 +336,7 @@ The pod moves to `Terminating` and is rescheduled on another available node (if 
 # Clean up the NoExecute taint
 kubectl taint nodes <worker-node-name> maintenance=true:NoExecute-
 ```
+<img width="1035" height="46" alt="image" src="https://github.com/user-attachments/assets/58d7b36f-682e-4ef3-ba23-9a31dc21482c" />
 
 ---
 
@@ -346,6 +370,11 @@ kubectl describe node <worker-node-name> | grep Taints
 # Delete all pods created in this lab
 kubectl delete pod gpu-workload plain-pod toleration-grace-pod
 ```
+<img width="971" height="40" alt="image" src="https://github.com/user-attachments/assets/05568d3f-ba90-4b4d-9779-6aa8c57c824d" />    
+<img width="1031" height="40" alt="image" src="https://github.com/user-attachments/assets/f2c6d6c1-41ca-46e0-9383-fb64f54486f8" />    
+<img width="809" height="535" alt="image" src="https://github.com/user-attachments/assets/ddc8627e-abb6-47eb-a164-afe3bebf32be" />    
+<img width="879" height="40" alt="image" src="https://github.com/user-attachments/assets/263bc9c1-55a4-44c2-b1eb-4f3a562bb745" />    
+<img width="879" height="40" alt="image" src="https://github.com/user-attachments/assets/d6232d2b-e056-4241-939b-c5fd6bffc326" />
 
 ---
 
