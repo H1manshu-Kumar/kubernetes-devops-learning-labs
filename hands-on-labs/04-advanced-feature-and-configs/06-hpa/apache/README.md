@@ -20,7 +20,6 @@
 9. [HPA vs Manual Scaling vs VPA](#hpa-vs-manual-scaling-vs-vpa)
 10. [Interview Q&A — Straight to the Point](#interview-qa--straight-to-the-point)
 11. [Common Mistakes & Gotchas](#common-mistakes--gotchas)
-12. [What's Next](#whats-next)
 
 ---
 
@@ -335,6 +334,12 @@ kubectl top pods -n apache
 ```
 <img width="753" height="59" alt="image" src="https://github.com/user-attachments/assets/1562fcfe-661f-4fc9-b4d6-5a41bb8abd81" />    
 
+<img width="932" height="60" alt="image" src="https://github.com/user-attachments/assets/aec2a7e0-ea7b-4e37-a3d7-525868cf77de" />    
+
+<img width="714" height="60" alt="image" src="https://github.com/user-attachments/assets/bc99de4c-c9e2-4af6-970d-4439d2c737d2" />    
+
+<img width="714" height="60" alt="image" src="https://github.com/user-attachments/assets/6641d540-a71c-41df-b0e2-cb61a71415e6" />    
+
 Expected HPA output (after Metrics Server has a reading):
 ```
 NAME         REFERENCE                      TARGETS   MINPODS   MAXPODS   REPLICAS   AGE
@@ -353,6 +358,7 @@ apache-hpa   Deployment/apache-deployment   2%/50%    1         5         1     
 ```bash
 kubectl describe hpa apache-hpa -n apache
 ```
+<img width="1266" height="516" alt="image" src="https://github.com/user-attachments/assets/efdf40f4-20e2-41ab-8862-7157197f3de4" />     
 
 Look for the `Events` section at the bottom — it logs every scaling decision HPA makes, including the reason and the formula values used. This is the first place to look when HPA isn't scaling as expected.
 
@@ -369,6 +375,7 @@ kubectl run load-generator \
   -n apache \
   -- /bin/sh -c "while true; do wget -q -O- http://apache-service.apache.svc.cluster.local; done"
 ```
+<img width="979" height="116" alt="image" src="https://github.com/user-attachments/assets/99303aa7-5d53-4350-a8c4-038f5b46466c" />    
 
 In your first terminal, watch the HPA react in real time:
 
@@ -387,6 +394,7 @@ apache-hpa   Deployment/apache-deployment   85%/50%    1         5         2
 apache-hpa   Deployment/apache-deployment   60%/50%    1         5         2
 apache-hpa   Deployment/apache-deployment   52%/50%    1         5         3
 ```
+<img width="943" height="64" alt="image" src="https://github.com/user-attachments/assets/e887a234-2794-42f0-b6b2-4cec0c5d2230" />    
 
 > 💡 **Scale-up is fast** (typically one HPA poll cycle, ~15–30 seconds). **Scale-down is intentionally slow** — by default, HPA waits 5 minutes of sustained low usage before scaling down. This prevents thrashing.
 
@@ -397,6 +405,7 @@ apache-hpa   Deployment/apache-deployment   52%/50%    1         5         3
 ```bash
 kubectl get pods -n apache -w
 ```
+<img width="732" height="87" alt="image" src="https://github.com/user-attachments/assets/fc1493ed-b683-4284-bf8d-82e24c77451c" />     
 
 You'll see new pods transition from `Pending` → `ContainerCreating` → `Running` as HPA increases replicas.
 
@@ -409,12 +418,14 @@ Delete the load generator pod:
 ```bash
 kubectl delete pod load-generator -n apache
 ```
+<img width="699" height="44" alt="image" src="https://github.com/user-attachments/assets/0315f4e7-b007-433a-8b4c-d5df98e59ee1" />    
 
 Keep watching the HPA:
 
 ```bash
 kubectl get hpa apache-hpa -n apache -w
 ```
+<img width="933" height="66" alt="image" src="https://github.com/user-attachments/assets/9c9fa551-bf9b-4743-af4c-3794221bdec1" />
 
 The CPU metric will drop back to baseline. After ~5 minutes of sustained low usage, HPA will scale back down to `minReplicas: 1`. This delay is the **stabilization window** — it prevents premature scale-down during brief traffic lulls.
 
@@ -425,6 +436,7 @@ The CPU metric will drop back to baseline. After ~5 minutes of sustained low usa
 ```bash
 kubectl describe hpa apache-hpa -n apache
 ```
+<img width="1265" height="364" alt="image" src="https://github.com/user-attachments/assets/99a25135-f43d-4c5d-a466-026c9392d28c" />    
 
 The `Events` section will show something like:
 
@@ -441,6 +453,7 @@ Events:
 ```bash
 kubectl delete namespace apache
 ```
+<img width="565" height="38" alt="image" src="https://github.com/user-attachments/assets/31ac5f5c-3efb-4601-acf7-7e5feadf0f14" />
 
 This removes the namespace and everything inside it: Deployment, Pods, Service, and HPA.
 
@@ -641,17 +654,6 @@ HPA enters a degraded state and stops making scaling decisions. It retains the c
 │   └── hpa.yml          ← HPA targeting 50% average CPU, min 1, max 5 replicas
 └── README.md            ← This file
 ```
-
----
-
-## What's Next
-
-Now that you understand HPA, the natural next steps are:
-
-- **VPA (VerticalPodAutoscaler)** — Automatically right-size CPU and memory `requests` based on historical usage
-- **KEDA** — Kubernetes Event-Driven Autoscaling: scale based on external event sources (Kafka lag, SQS queue depth, Prometheus metrics) rather than just CPU/memory
-- **Cluster Autoscaler** — Scales the number of nodes in your cluster when HPA can't schedule new pods due to insufficient node capacity (HPA scales pods; Cluster Autoscaler scales nodes)
-- **PodDisruptionBudget (PDB)** — Guarantees a minimum number of available pods during voluntary disruptions (node drains, rolling updates) — works alongside HPA to maintain availability
 
 ---
 
