@@ -92,31 +92,31 @@ desiredReplicas = ceil( currentReplicas × ( currentMetricValue / desiredMetricV
 ┌─────────────────────────────────────────────────────────────────┐
 │                         Kubernetes Cluster                      │
 │                                                                 │
-│  ┌─────────────┐    scrapes     ┌──────────────────────┐       │
-│  │   Kubelet   │ ─────────────► │   Metrics Server     │       │
-│  │  (each node)│  resource      │  (in-memory metrics  │       │
-│  └─────────────┘  metrics       │   aggregator)        │       │
-│                                 └──────────┬───────────┘       │
+│  ┌─────────────┐    scrapes     ┌──────────────────────┐        │
+│  │   Kubelet   │ ─────────────► │   Metrics Server     │        │
+│  │  (each node)│  resource      │  (in-memory metrics  │        │
+│  └─────────────┘  metrics       │   aggregator)        │        │
+│                                 └──────────┬───────────┘        │
 │                                            │  exposes           │
 │                                            │  metrics API       │
 │                                            ▼                    │
-│                                 ┌──────────────────────┐       │
-│                                 │   HPA Controller     │       │
-│                                 │  (polls every 15s)   │       │
-│                                 └──────────┬───────────┘       │
+│                                 ┌──────────────────────┐        │
+│                                 │   HPA Controller     │        │
+│                                 │  (polls every 15s)   │        │
+│                                 └──────────┬───────────┘        │
 │                                            │  updates           │
 │                                            │  spec.replicas     │
 │                                            ▼                    │
-│                                 ┌──────────────────────┐       │
-│                                 │     Deployment       │       │
-│                                 │  apache-deployment   │       │
-│                                 └──────────┬───────────┘       │
+│                                 ┌──────────────────────┐        │
+│                                 │     Deployment       │        │
+│                                 │  apache-deployment   │        │
+│                                 └──────────┬───────────┘        │
 │                                            │  owns              │
-│                               ┌────────────┼────────────┐      │
-│                               ▼            ▼            ▼      │
-│                            ┌──────┐    ┌──────┐    ┌──────┐    │
-│                            │ Pod  │    │ Pod  │    │ Pod  │    │
-│                            └──────┘    └──────┘    └──────┘    │
+│                               ┌────────────┼────────────┐       │
+│                               ▼            ▼            ▼       │
+│                            ┌──────┐    ┌──────┐    ┌──────┐     │
+│                            │ Pod  │    │ Pod  │    │ Pod  │     │
+│                            └──────┘    └──────┘    └──────┘     │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -295,6 +295,10 @@ spec:
 - `kubectl` configured and working (`kubectl cluster-info` to verify)
 - Metrics Server installed and healthy (`kubectl top nodes` returns data)
 
+<img width="1041" height="100" alt="image" src="https://github.com/user-attachments/assets/42768b5e-0bf6-4de8-a60e-2a7c5956d737" />    
+
+<img width="753" height="119" alt="image" src="https://github.com/user-attachments/assets/f3f0c2ed-d53a-4cf3-b3fb-4009f2f24624" />
+
 ---
 
 ### Step 1 — Deploy Everything
@@ -306,6 +310,13 @@ kubectl apply -f apache/deployment.yml
 kubectl apply -f apache/service.yml
 kubectl apply -f apache/hpa.yml
 ```
+<img width="553" height="41" alt="image" src="https://github.com/user-attachments/assets/c5ab5abe-5b7b-4745-b197-8b02dbfa4233" />    
+
+<img width="554" height="42" alt="image" src="https://github.com/user-attachments/assets/7291463e-5710-4cb4-bafd-9458334314af" />    
+
+<img width="534" height="40" alt="image" src="https://github.com/user-attachments/assets/cbc0d971-66ae-447d-a7ea-32084509c4c9" />
+
+<img width="551" height="42" alt="image" src="https://github.com/user-attachments/assets/6eb919ac-6930-4326-b7d5-34bf420aca27" />
 
 ---
 
@@ -322,6 +333,7 @@ kubectl get hpa apache-hpa -n apache
 kubectl get pods -n apache
 kubectl top pods -n apache
 ```
+<img width="753" height="59" alt="image" src="https://github.com/user-attachments/assets/1562fcfe-661f-4fc9-b4d6-5a41bb8abd81" />    
 
 Expected HPA output (after Metrics Server has a reading):
 ```
